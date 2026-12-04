@@ -53,7 +53,7 @@ RULE_TYPE_KEEP_DESCR = "These rules are safeguards to prevent selling things you
 RULE_TYPE_SELL_NAME = "Sell",
 RULE_TYPE_SELL_DESCR = "Anything you add to the 'Keep' list will ignore Sell Rules and always be kept.|n|nKeep Rules are always processed before Sell Rules, so if the Sell Rule you enable doesn't seem to work check the Keep Rules to see if something is preventing it.",
 RULE_TYPE_DISENCHANT_NAME = "Disenchant",
-RULE_TYPE_DISENCHANT_DESCR = "Anything you add to the 'Keep' list or rules or 'Sell' list or rules will supercede Disenchant rules.|n|nDisenchanting is a spell cast, so it can only happen on a hardware event. Use the Disenchant button (/vendor disenchant) or its keybinding to disenchant one matching item at a time. Requires the Enchanting profession.",
+RULE_TYPE_DISENCHANT_DESCR = "Keep rules are checked before Disenchant rules, and Disenchant rules are checked before Sell rules. Anything on the 'Keep' list or the 'Sell' list will supercede Disenchant rules.|n|nDisenchanting is a spell cast, so it can only happen on a hardware event. Use the Disenchant button (/vendor disenchant) or its keybinding to disenchant one matching item at a time. Requires the Enchanting profession.",
 RULE_TYPE_DELETE_NAME = "Destroy",
 RULE_TYPE_DELETE_DESCR = "Anything you add to the 'Keep' list or rules or 'Sell' list or rules will supercede Destroy rules.|n|nDestroy can only happen on a hardware event, so you must"..
     " use a keybinding, macro, or Titan plugin button press to trigger it.",
@@ -380,7 +380,7 @@ ALWAYS_SELL_LIST_TOOLTIP = "Items that will always be sold whenever you visit a 
 NEVER_SELL_LIST_NAME = "Keep",
 NEVER_SELL_LIST_TOOLTIP = "Items that will always be kept and never sold or destroyed.",
 ALWAYS_DISENCHANT_LIST_NAME = "Disenchant",
-ALWAYS_DISENCHANT_LIST_TOOLTIP = "Items that will be disenchanted whenever Disenchant is run, provided they are not also matching a Keep or Sell rule. Requires the Enchanting profession.",
+ALWAYS_DISENCHANT_LIST_TOOLTIP = "Items that will be disenchanted whenever Disenchant is run, provided they are not on the Keep list. Disenchant rules are checked after Keep rules and before Sell rules. Requires the Enchanting profession.",
 ALWAYS_DESTROY_LIST_NAME = "Destroy",
 ALWAYS_DESTROY_LIST_TOOLTIP = "Items that will be destroyed whenever the Destroy is run, provided they are not also matching a Sell or Keep rule.",
 RULES_DIALOG_HELP_TAB = "Help",
