@@ -22,7 +22,7 @@ local RULE_TYPE_LOCKED_DESTROY = 3;  -- Enable destroy list item exemptions to k
 local RULE_TYPE_LOCKED_DISENCHANT = 4;  -- Enable disenchant list item exemptions to keep rules.
 local RULE_TYPE_KEEP = 10;
 local RULE_TYPE_SELL = 1000;
-local RULE_TYPE_DISENCHANT = 1500;  -- After sell (so sellable matches win), before destroy.
+local RULE_TYPE_DISENCHANT = 500;   -- After keep (so protected items are safe), before sell (so disenchant wins over sell).
 local RULE_TYPE_DESTROY = 2000;
 local RuleType = Addon.RuleType;
 
