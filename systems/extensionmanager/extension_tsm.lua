@@ -24,6 +24,13 @@ local function getMarketPriceValue()
     return getCustomPriceValue("dbmarket * .95")
 end
 
+-- The TSM 'Destroy' price source is the average value of the items you would get from milling, prospecting or
+-- disenchanting the item (based on DBMarket by default, configurable in TSM's tooltip options). For gear this is
+-- the disenchant value. It is returned as-is, with no Auction House cut applied, unlike MarketValue.
+local function getDisenchantValue()
+    return getCustomPriceValue("destroy")
+end
+
 -- Quick test if an item is on the AH
 local function isAuctionItem()
     return getCustomPriceValue("dbmarket") > 0
@@ -97,6 +104,12 @@ local function registerTSMExtension()
                 Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
                 Function=getMarketPriceValue,
                 Documentation="This is just a convenient shorthand for the typical TSM 'dbmarket' price factoring in Auction House cut of 5%. In TSM price string terms, this is 'dbmarket * .95'. This is the value you would get if you sold the item at dbmarket on the AH.",
+            },
+            {
+                Name="DisenchantValue",
+                Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+                Function=getDisenchantValue,
+                Documentation="Gets the TSM 'destroy' value of the item: the average value of the materials you would get by disenchanting it (TSM also uses this source for milling and prospecting). The value is in copper and is not reduced by the Auction House cut, so to compare it with MarketValue use 'TSM_DisenchantValue() * .95'. Returns 0 if TSM has no data. Example: TSM_DisenchantValue() > UnitValue",
             },
             {
                 Name="IsAuctionItem",
