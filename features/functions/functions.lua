@@ -268,6 +268,35 @@ local function firstEquipmentSetUpdate()
     refreshEquipmentSetGUIDs()
 end
 
+
+-- Date functions
+-- These use the realm (server) date, which is what the in-game calendar and holiday events follow.
+
+local function getRealmDate()
+    if C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime then
+        local t = C_DateAndTime.GetCurrentCalendarTime()
+        if t then
+            return { year = t.year, month = t.month, day = t.monthDay, weekday = t.weekday }
+        end
+    end
+
+    if CalendarGetDate then
+        local weekday, month, day, year = CalendarGetDate()
+        return { year = year, month = month, day = day, weekday = weekday }
+    end
+
+    -- Last resort. This is the server's time zone offset applied to the epoch.
+    local t = date("*t", GetServerTime and GetServerTime() or time())
+    return { year = t.year, month = t.month, day = t.day, weekday = t.wday }
+end
+
+local function checkDatePart(value, name, min, max)
+    if type(value) ~= "number" or value < min or value > max or value ~= math.floor(value) then
+        error(string.format("%s must be a whole number from %d to %d", name, min, max))
+    end
+    return value
+end
+
 local functionDefinitions =
 {
     {
@@ -290,6 +319,70 @@ local functionDefinitions =
             end
 
             return false
+        end,
+    },
+
+    {
+        Name = "CurrentYear",
+        Documentation = "CurrentYear()\n\nReturns the current year according to the realm (server) date.",
+        Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+        Function = function() return getRealmDate().year end,
+    },
+
+    {
+        Name = "CurrentMonth",
+        Documentation = "CurrentMonth()\n\nReturns the current month (1-12) according to the realm (server) date.\n\n## Examples:\n> CurrentMonth() == 12",
+        Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+        Function = function() return getRealmDate().month end,
+    },
+
+    {
+        Name = "CurrentDay",
+        Documentation = "CurrentDay()\n\nReturns the current day of the month (1-31) according to the realm (server) date.",
+        Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+        Function = function() return getRealmDate().day end,
+    },
+
+    {
+        Name = "CurrentWeekday",
+        Documentation = "CurrentWeekday()\n\nReturns the current day of the week according to the realm (server) date, where 1 is Sunday and 7 is Saturday.\n\n## Examples:\n> CurrentWeekday() == 3  -- Tuesday",
+        Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+        Function = function() return getRealmDate().weekday end,
+    },
+
+    {
+        Name = "IsDateBetween",
+        Documentation =
+[[
+IsDateBetween( startMonth, startDay, endMonth, endDay )
+
+Returns true if the current realm (server) date falls between the start and end dates, inclusive. The year is ignored, so this repeats every year. Ranges that cross New Year are supported, for example 12/15 to 1/2.
+
+This is useful for seasonal events, since the in-game holiday events run on the realm date.
+
+## Examples:
+> IsDateBetween(12, 15, 1, 2)
+> IsDateBetween(10, 18, 11, 1) and IsInList("keep")
+
+]],
+        Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+        Function = function(startMonth, startDay, endMonth, endDay)
+            checkDatePart(startMonth, "startMonth", 1, 12)
+            checkDatePart(startDay, "startDay", 1, 31)
+            checkDatePart(endMonth, "endMonth", 1, 12)
+            checkDatePart(endDay, "endDay", 1, 31)
+
+            local now = getRealmDate()
+            local today = now.month * 100 + now.day
+            local first = startMonth * 100 + startDay
+            local last = endMonth * 100 + endDay
+
+            if first <= last then
+                return today >= first and today <= last
+            end
+
+            -- The range crosses New Year.
+            return today >= first or today <= last
         end,
     },
 
