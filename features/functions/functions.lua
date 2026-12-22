@@ -268,6 +268,30 @@ local function firstEquipmentSetUpdate()
     refreshEquipmentSetGUIDs()
 end
 
+
+-- Bag space functions
+-- Only general purpose bags are counted (bag family 0). Special bags such as herb or gem bags, and the
+-- reagent bag, can't hold arbitrary items so they would give a false idea of how much room there is.
+
+local function getNumFreeSlots(bag)
+    if C_Container and C_Container.GetContainerNumFreeSlots then
+        return C_Container.GetContainerNumFreeSlots(bag)
+    end
+    return GetContainerNumFreeSlots(bag)
+end
+
+local function countBagSlots()
+    local free, total = 0, 0
+    for bag = 0, Addon:GetNumTotalEquippedBagSlots() do
+        local numFree, bagFamily = getNumFreeSlots(bag)
+        if numFree and (bagFamily or 0) == 0 then
+            free = free + numFree
+            total = total + (Addon:GetContainerNumSlots(bag) or 0)
+        end
+    end
+    return free, total
+end
+
 local functionDefinitions =
 {
     {
@@ -311,6 +335,48 @@ local functionDefinitions =
             end
 
             return false
+        end,
+    },
+    {
+        Name = "FreeBagSlots",
+        Documentation =
+[[
+FreeBagSlots()
+
+Returns the number of empty slots in your general purpose bags. Special bags (herb bags, gem bags and so on) and the reagent bag are not counted.
+
+This is useful to only act when your bags are getting full.
+
+## Examples:
+> FreeBagSlots() < 5
+> FreeBagSlots() < 10 and IsInList("sell")
+
+]],
+        Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+        Function = function()
+            local free = countBagSlots()
+            return free
+        end,
+    },
+
+    {
+        Name = "TotalBagSlots",
+        Documentation =
+[[
+TotalBagSlots()
+
+Returns the total number of slots, full or empty, in your general purpose bags. Special bags (herb bags, gem bags and so on) and the reagent bag are not counted.
+
+Combine it with FreeBagSlots() to work with a percentage.
+
+## Examples:
+> FreeBagSlots() / TotalBagSlots() < 0.1
+
+]],
+        Supported={ Retail=true, Classic=true, RetailNext=true, ClassicCurrent=true },
+        Function = function()
+            local _, total = countBagSlots()
+            return total
         end,
     },
 }
